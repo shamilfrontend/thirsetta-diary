@@ -11,7 +11,29 @@ export type WeightEntry = {
   createdAt: string
 }
 
-export type MeasureKind = 'chest' | 'waist' | 'hips' | 'thighs'
+export type MeasureKind =
+  | 'neck'
+  | 'chest'
+  | 'underchest'
+  | 'biceps'
+  | 'waist'
+  | 'forearm'
+  | 'wrist'
+  | 'stomach'
+  | 'hips'
+  | 'thighs'
+  | 'knee'
+  | 'calf'
+  | 'ankle'
+
+export type ActivityLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7
+
+export type ActivityEntry = {
+  id: string
+  at: string
+  level: ActivityLevel
+  createdAt: string
+}
 
 export type Measurement = {
   id: string

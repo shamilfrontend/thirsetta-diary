@@ -56,12 +56,14 @@ export const useInjectionsStore = defineStore('injections', () => {
     return toDateInput(first)
   }
 
-  function recordPast(lastDate: string, total: number, dose: DoseMg | null, now = new Date(), early: EarlyDose | null = null) {
+  function recordPast(lastDate: string, total: number, dose: DoseMg | null, now = new Date(), early: EarlyDose | null = null, replace = false) {
+    if (items.value.length > 0 && !replace) return false
     const profile = useProfileStore()
     if (dose != null) profile.setDose(dose)
     const applied = dose ?? currentDose() ?? null
     const first = seed(lastDate, pastDoseSeries(total, applied, early), now)
     profile.setCourseStart(first)
+    return true
   }
 
   return { items, sorted, count, last, nextAt, add, update, remove, seed, recordPast }

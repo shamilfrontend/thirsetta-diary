@@ -25,6 +25,18 @@ export function goalProgress(startKg: number, goalKg: number, currentKg: number)
   return Math.round(Math.min(1, Math.max(0, ratio)) * 100)
 }
 
+export function lostFromBaseline(baseline: number, current: number): { kg: number; percent: number } | null {
+  if (baseline <= 0) return null
+  const delta = baseline - current
+  return { kg: round1(delta), percent: round1((delta / baseline) * 100) }
+}
+
+export function remainingToGoal(startKg: number, goalKg: number, currentKg: number): { kg: number; percent: number } | null {
+  const done = goalProgress(startKg, goalKg, currentKg)
+  if (done == null) return null
+  return { kg: round1(currentKg - goalKg), percent: 100 - done }
+}
+
 export function deltaMessage(delta: number): string {
   const rounded = round1(delta)
   const amount = Math.abs(rounded).toFixed(1)

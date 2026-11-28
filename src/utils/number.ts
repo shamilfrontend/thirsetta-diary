@@ -23,6 +23,14 @@ export function signedKg(delta: number): string {
   return `${value} кг`
 }
 
+export function signedPercent(delta: number): string {
+  const rounded = round1(delta)
+  const value = Math.abs(rounded).toFixed(1)
+  if (rounded < 0) return `−${value}%`
+  if (rounded > 0) return `+${value}%`
+  return `${value}%`
+}
+
 export function signedCm(delta: number): string {
   const rounded = round1(delta)
   const value = Math.abs(rounded).toFixed(1)

@@ -4,7 +4,9 @@ import type { MeasureKind, Measurement } from '../types'
 import { round1 } from '../utils/number'
 import { compareEntries } from '../utils/weight'
 
-const KINDS = new Set<MeasureKind>(['chest', 'waist', 'hips', 'thighs'])
+import { MEASURES } from '../utils/measure'
+
+const KINDS = new Set<MeasureKind>(MEASURES.map((item) => item.id))
 
 export const useMeasurementsStore = defineStore('measurements', () => {
   const items = ref<Measurement[]>([])

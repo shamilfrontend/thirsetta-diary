@@ -9,6 +9,7 @@ defineProps<{
     | 'trash'
     | 'arrowDown'
     | 'arrowUp'
+    | 'home'
     | 'syringe'
     | 'person'
     | 'ruler'
@@ -50,6 +51,9 @@ defineProps<{
     </g>
     <path v-else-if="name === 'arrowDown'" d="M12 5 V19 M6 13 L12 19 L18 13" />
     <path v-else-if="name === 'arrowUp'" d="M12 19 V5 M6 11 L12 5 L18 11" />
+    <g v-else-if="name === 'home'">
+      <path d="M4 11.2 L12 4.2 L20 11.2 V20 H15.2 V14.2 H8.8 V20 H4 Z" />
+    </g>
     <g v-else-if="name === 'syringe'">
       <path d="M15 4 L20 9 M14 6 L18 10 M7 13 L15 5 M6.2 13.8 L4 20 L10.2 17.8 M5 15 L9 19" />
     </g>

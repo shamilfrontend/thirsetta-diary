@@ -10,7 +10,7 @@ import { doseColor } from './utils/doses'
 const route = useRoute()
 const profile = useProfileStore()
 const showNav = computed(
-  () => route.name === 'home' || route.name === 'body' || route.name === 'instructions' || route.name === 'preferences',
+  () => route.name === 'home' || route.name === 'injections' || route.name === 'body' || route.name === 'instructions' || route.name === 'preferences',
 )
 
 watch(

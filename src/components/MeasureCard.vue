@@ -12,6 +12,8 @@ const props = defineProps<{
   kind: MeasureKind
   title: string
   tone: string
+  color: string
+  ink: string
 }>()
 
 const emit = defineEmits<{
@@ -75,7 +77,7 @@ function deltaAt(index: number): number | null {
         </p>
       </div>
       <p v-if="message" class="note">{{ message }}</p>
-      <button class="btn" :class="`btn--${tone}`" type="button" @click="emit('create')">Обновить</button>
+      <button class="btn" :style="{ background: color, color: ink }" type="button" @click="emit('create')">Обновить</button>
 
       <div class="card__head measure-history">
         <h2>История</h2>
@@ -146,7 +148,7 @@ function deltaAt(index: number): number | null {
           <path d="M10 90 C 60 88, 90 70, 130 74 S 200 100, 250 78 S 300 60, 310 64" fill="none" stroke="currentColor" stroke-width="3" />
           <path d="M10 110 H310" stroke="currentColor" stroke-dasharray="4 6" stroke-width="1.5" />
         </svg>
-        <button class="btn" :class="`btn--${tone}`" type="button" :aria-label="`Ввести данные: ${title}`" @click="emit('create')">
+        <button class="btn" :style="{ background: color, color: ink }" type="button" :aria-label="`Ввести данные: ${title}`" @click="emit('create')">
           Ввести данные
         </button>
       </div>

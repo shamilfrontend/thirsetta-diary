@@ -6,6 +6,10 @@ import Icon from './Icon.vue'
 <template>
   <nav class="nav" aria-label="Разделы">
     <RouterLink to="/">
+      <Icon name="home" :size="22" />
+      <span>Главная</span>
+    </RouterLink>
+    <RouterLink to="/injections">
       <Icon name="syringe" :size="22" />
       <span>Уколы</span>
     </RouterLink>

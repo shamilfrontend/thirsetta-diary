@@ -222,7 +222,7 @@ ul {
   transform: translateX(-50%);
   width: min(480px, 100%);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 4px;
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   background: rgba(14, 26, 43, 0.94);
@@ -248,6 +248,30 @@ ul {
 .nav a.router-link-active {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* На узком экране подписи не помещаются в пять колонок и ломают меню. */
+@media (max-width: 380px) {
+  :root {
+    --nav-h: calc(56px + env(safe-area-inset-bottom));
+  }
+
+  .nav a {
+    justify-content: center;
+    gap: 0;
+  }
+
+  .nav a span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }
 
 .btn {
@@ -419,7 +443,18 @@ ul {
 
 .sheet {
   border-radius: 24px 24px 0 0;
+  max-height: min(88vh, 760px);
+  overflow: auto;
   padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
+}
+
+.sheet h3 {
+  margin: 16px 0 4px;
+  font-size: 16px;
+}
+
+.sheet section p {
+  margin: 0;
 }
 
 .sheet__handle {
@@ -585,6 +620,21 @@ ul {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 8px;
+}
+
+.stats--home {
+  grid-template-columns: 1fr 1fr;
+}
+
+a.stat {
+  color: inherit;
+  text-decoration: none;
+}
+
+.stat__sub {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .stat {
@@ -941,15 +991,16 @@ ul {
 }
 
 .measure-top {
-  display: grid;
-  grid-template-columns: 112px 1fr;
-  gap: 8px;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
 }
 
 .figure {
-  width: 100%;
+  width: 96px;
   height: auto;
+  margin: 0 auto;
 }
 
 .legend {
@@ -979,10 +1030,19 @@ ul {
   border-radius: 50%;
 }
 
+.dot--neck { background: #3aa8a0; }
 .dot--chest { background: #f07a4a; }
+.dot--underchest { background: #e07a9a; }
+.dot--biceps { background: #6f8fdb; }
 .dot--waist { background: #5b8def; }
+.dot--forearm { background: #3d9ec4; }
+.dot--wrist { background: #8ea0b8; }
+.dot--stomach { background: #e09a5b; }
 .dot--hips { background: #f5b942; }
 .dot--thighs { background: #b794f6; }
+.dot--knee { background: #5dbe86; }
+.dot--calf { background: #4caf9a; }
+.dot--ankle { background: #9aa7bd; }
 
 .how {
   display: flex;
@@ -1145,6 +1205,17 @@ ul {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+}
+
+.dose-list--stack {
+  grid-template-columns: 1fr;
+}
+
+.dose-list--stack button {
+  min-height: 44px;
+  padding: 10px 12px;
+  white-space: normal;
+  line-height: 1.3;
 }
 
 .dose-list button {

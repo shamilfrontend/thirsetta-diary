@@ -1,23 +1,22 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { MeasureKind, Measurement } from '../types'
-import { useToast } from '../composables/useToast'
+import { measureGuideLead, measureGuideParts } from '../content/measure'
 import { useMeasurementsStore } from '../stores/measurements'
 import { formatDayMonth, isAfterToday, isDateInput, parseDateOnly, toDateInput } from '../utils/dates'
-import { MEASURES, measureLabel } from '../utils/measure'
+import { MEASURES, measureLabel, measureSpec } from '../utils/measure'
 import { parseDecimal, round1 } from '../utils/number'
+import ActivityCard from './ActivityCard.vue'
 import BottomSheet from './BottomSheet.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
+import FatPanel from './FatPanel.vue'
 import Icon from './Icon.vue'
 import MeasureCard from './MeasureCard.vue'
 
-const MEASURE_MIN = 20
-const MEASURE_MAX = 200
-
-const { show } = useToast()
 const measurements = useMeasurementsStore()
 
 const sheetOpen = ref(false)
+const guideOpen = ref(false)
 const editingId = ref<string | null>(null)
 const draftKind = ref<MeasureKind>('waist')
 const draftCm = ref('')
@@ -35,10 +34,6 @@ const sheetTitle = computed(() => {
 function legendValue(kind: MeasureKind): string {
   const latest = measurements.latestOf(kind)
   return latest ? `${latest.cm.toFixed(1)} см` : '-- см'
-}
-
-function howTo() {
-  show('Подсказка по замерам появится позже')
 }
 
 function openCreate(kind: MeasureKind) {
@@ -61,14 +56,15 @@ function openEdit(entry: Measurement) {
 }
 
 function saveMeasure() {
+  const limits = measureSpec(draftKind.value)
   const cm = parseDecimal(draftCm.value)
   if (cm == null) {
     formError.value = 'Введите обхват, например 84.5'
     return
   }
   const rounded = round1(cm)
-  if (rounded < MEASURE_MIN || rounded > MEASURE_MAX) {
-    formError.value = `Допустимый обхват — от ${MEASURE_MIN} до ${MEASURE_MAX} см.`
+  if (rounded < limits.min || rounded > limits.max) {
+    formError.value = `${limits.label}: от ${limits.min} до ${limits.max} см.`
     return
   }
   if (!isDateInput(draftDate.value)) {
@@ -101,11 +97,6 @@ function confirmDelete() {
         <path d="M80 52 L96 92" stroke="#8ea0b8" stroke-width="8" stroke-linecap="round" />
         <path d="M50 108 L44 178" stroke="#8ea0b8" stroke-width="10" stroke-linecap="round" />
         <path d="M70 108 L76 178" stroke="#8ea0b8" stroke-width="10" stroke-linecap="round" />
-        <ellipse cx="60" cy="64" rx="24" ry="7" fill="none" stroke="#f07a4a" stroke-width="3" />
-        <ellipse cx="60" cy="86" rx="20" ry="6" fill="none" stroke="#5b8def" stroke-width="3" />
-        <ellipse cx="60" cy="106" rx="23" ry="6" fill="none" stroke="#f5b942" stroke-width="3" />
-        <ellipse cx="48" cy="142" rx="11" ry="6" fill="none" stroke="#b794f6" stroke-width="3" />
-        <ellipse cx="74" cy="142" rx="11" ry="6" fill="none" stroke="#b794f6" stroke-width="3" />
       </svg>
       <div class="legend">
         <p v-for="item in MEASURES" :key="item.id">
@@ -116,7 +107,10 @@ function confirmDelete() {
       </div>
     </section>
 
-    <button class="card how" type="button" @click="howTo">
+    <FatPanel />
+    <ActivityCard />
+
+    <button class="card how" type="button" @click="guideOpen = true">
       <span class="how__icon"><Icon name="tape" :size="20" /></span>
       <span>Как проводить измерение?</span>
       <Icon name="chevron" :size="18" />
@@ -128,10 +122,22 @@ function confirmDelete() {
       :kind="item.id"
       :title="item.label"
       :tone="item.tone"
+      :color="item.color"
+      :ink="item.ink"
       @create="openCreate(item.id)"
       @edit="openEdit"
       @remove="pendingDelete = $event"
     />
+
+    <BottomSheet :open="guideOpen" title="Как проводить измерение" @close="guideOpen = false">
+      <div class="stack">
+        <p v-for="line in measureGuideLead" :key="line" class="muted">{{ line }}</p>
+        <section v-for="part in measureGuideParts" :key="part.title">
+          <h3>{{ part.title }}</h3>
+          <p>{{ part.text }}</p>
+        </section>
+      </div>
+    </BottomSheet>
 
     <BottomSheet :open="sheetOpen" :title="sheetTitle" @close="sheetOpen = false">
       <form class="stack" @submit.prevent="saveMeasure">

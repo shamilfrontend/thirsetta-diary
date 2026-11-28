@@ -16,7 +16,9 @@ const markUrl = `${import.meta.env.BASE_URL}favicon.svg`
 
 type Step = GuideStep & { form?: 'weight' | 'history' }
 
-const steps: Step[] = [
+const profile = useProfileStore()
+
+const steps = computed<Step[]>(() => (profile.onboardingDone ? guideSteps : [
   ...guideSteps,
   {
     icon: 'scale',
@@ -36,7 +38,7 @@ const steps: Step[] = [
     note: '',
     form: 'history',
   },
-]
+]))
 
 const WEIGHT_MIN = 25
 const WEIGHT_MAX = 350
@@ -46,7 +48,6 @@ const AGE_MIN = 18
 const AGE_MAX = 100
 
 const router = useRouter()
-const profile = useProfileStore()
 const injections = useInjectionsStore()
 const weights = useWeightsStore()
 const step = ref(0)
@@ -68,8 +69,8 @@ const seedEarlier = ref(false)
 const seedEarlyDose = ref<DoseMg | null>(null)
 const seedEarlyCount = ref('')
 
-const current = computed(() => steps[step.value] ?? steps[0]!)
-const last = computed(() => step.value === steps.length - 1)
+const current = computed(() => steps.value[step.value] ?? steps.value[0]!)
+const last = computed(() => step.value === steps.value.length - 1)
 
 watch(step, async () => {
   formError.value = ''
@@ -195,15 +196,23 @@ function saveHistory(): boolean {
   const early = seedEarlier.value && count > 1 && seedEarlyDose.value != null && first != null
     ? { mg: seedEarlyDose.value, count: first }
     : null
-  injections.recordPast(seedDate.value, count, seedDose.value, now, early)
+  const saved = injections.recordPast(seedDate.value, count, seedDose.value, now, early)
+  if (!saved) {
+    reject('count', 'Уколы уже записаны. Новый список их не заменяет.')
+    return false
+  }
   return true
 }
 
 function next() {
-  if (current.value.form === 'weight' && !saveProfile()) return
-  if (current.value.form === 'history' && !saveHistory()) return
+  if (!profile.onboardingDone && current.value.form === 'weight' && !saveProfile()) return
+  if (!profile.onboardingDone && current.value.form === 'history' && !saveHistory()) return
   if (!last.value) {
     step.value += 1
+    return
+  }
+  if (profile.onboardingDone) {
+    void router.push({ name: 'preferences' })
     return
   }
   profile.completeOnboarding()
@@ -327,7 +336,7 @@ function next() {
       <div class="onboard__actions" :class="{ 'onboard__actions--single': step === 0 }">
         <button v-if="step > 0" class="btn btn--ghost" type="button" @click="back">Назад</button>
         <button class="btn" type="button" @click="next">
-          {{ last ? 'Понятно, к дневнику' : 'Дальше' }}
+          {{ profile.onboardingDone && last ? 'Закрыть' : last ? 'Понятно, к дневнику' : 'Дальше' }}
         </button>
       </div>
     </footer>

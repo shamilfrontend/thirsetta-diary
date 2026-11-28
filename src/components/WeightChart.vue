@@ -7,9 +7,11 @@ const props = withDefaults(defineProps<{
   goalKg: number | null
   unit?: string
   caption?: string
+  digits?: number
 }>(), {
   unit: 'кг',
   caption: 'График веса',
+  digits: 1,
 })
 
 const width = 360
@@ -70,7 +72,7 @@ const goalY = computed(() => (props.goalKg == null ? null : yAt(props.goalKg)))
 const tip = computed(() => {
   const point = coords.value[selected.value]
   if (!point) return null
-  const label = `${point.kg.toFixed(1)} ${props.unit}`
+  const label = `${point.kg.toFixed(props.digits)} ${props.unit}`.trim()
   const box = Math.max(76, label.length * 7.4 + 20)
   const half = box / 2
   const x = Math.min(width - 8 - half, Math.max(8 + half, point.x))
@@ -118,7 +120,7 @@ function select(index: number) {
 
     <template v-if="goalY != null && goalKg != null">
       <line :x1="pad.l" :x2="width - pad.r" :y1="goalY" :y2="goalY" class="chart__goal" />
-      <text :x="pad.l + 4" :y="goalY - 6" class="chart__goal-label">{{ goalKg.toFixed(1) }} {{ unit }}</text>
+      <text :x="pad.l + 4" :y="goalY - 6" class="chart__goal-label">{{ goalKg.toFixed(digits) }} {{ unit }}</text>
     </template>
 
     <path v-if="areaPath" :d="areaPath" :fill="`url(#${gradientId})`" />
@@ -132,7 +134,7 @@ function select(index: number) {
         class="chart__hit"
         role="button"
         tabindex="0"
-        :aria-label="`${point.label}: ${point.kg.toFixed(1)} ${unit}`"
+        :aria-label="`${point.label}: ${point.kg.toFixed(digits)} ${unit}`"
         :aria-pressed="index === selected"
         @click="select(index)"
         @keydown.enter.prevent="select(index)"
