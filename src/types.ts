@@ -26,15 +26,6 @@ export type MeasureKind =
   | 'calf'
   | 'ankle'
 
-export type ActivityLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7
-
-export type ActivityEntry = {
-  id: string
-  at: string
-  level: ActivityLevel
-  createdAt: string
-}
-
 export type Measurement = {
   id: string
   kind: MeasureKind

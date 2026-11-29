@@ -6,7 +6,7 @@ import { useMeasurementsStore } from '../stores/measurements'
 import { formatDayMonth, isAfterToday, isDateInput, parseDateOnly, toDateInput } from '../utils/dates'
 import { MEASURES, measureLabel, measureSpec } from '../utils/measure'
 import { parseDecimal, round1 } from '../utils/number'
-import ActivityCard from './ActivityCard.vue'
+import figureUrl from '../assets/measure-figure.png'
 import BottomSheet from './BottomSheet.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 import FatPanel from './FatPanel.vue'
@@ -90,14 +90,11 @@ function confirmDelete() {
 <template>
   <div class="stack">
     <section class="card measure-top">
-      <svg class="figure" viewBox="0 0 120 200" aria-hidden="true">
-        <circle cx="60" cy="22" r="14" fill="#8ea0b8" />
-        <path d="M40 46 Q36 78 44 108 H76 Q84 78 80 46 Q70 54 60 54 Q50 54 40 46" fill="#8ea0b8" />
-        <path d="M40 52 L24 92" stroke="#8ea0b8" stroke-width="8" stroke-linecap="round" />
-        <path d="M80 52 L96 92" stroke="#8ea0b8" stroke-width="8" stroke-linecap="round" />
-        <path d="M50 108 L44 178" stroke="#8ea0b8" stroke-width="10" stroke-linecap="round" />
-        <path d="M70 108 L76 178" stroke="#8ea0b8" stroke-width="10" stroke-linecap="round" />
-      </svg>
+      <img
+        class="figure"
+        :src="figureUrl"
+        alt="Схема обхватов: шея, грудь, предплечье, талия, запястье, бёдра, бедро и голень"
+      />
       <div class="legend">
         <p v-for="item in MEASURES" :key="item.id">
           <span class="dot" :class="`dot--${item.tone}`" />
@@ -108,7 +105,6 @@ function confirmDelete() {
     </section>
 
     <FatPanel />
-    <ActivityCard />
 
     <button class="card how" type="button" @click="guideOpen = true">
       <span class="how__icon"><Icon name="tape" :size="20" /></span>
