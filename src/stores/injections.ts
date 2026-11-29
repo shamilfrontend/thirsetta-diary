@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import type { Injection } from '../types'
+import type { Injection, ShotSide, ShotZone } from '../types'
 import { dateTimeOn, toDateInput } from '../utils/dates'
 import { upcomingDose, weeklySeries } from '../utils/dose'
 import { pastDoseSeries, type DoseMg, type EarlyDose } from '../utils/doses'
@@ -23,16 +23,28 @@ export const useInjectionsStore = defineStore('injections', () => {
     return mg == null ? undefined : mg
   }
 
-  function add(at: Date) {
-    items.value.push({ id: crypto.randomUUID(), at: at.toISOString(), mg: currentDose() })
+  function add(at: Date, site?: { zone: ShotZone; side: ShotSide }) {
+    const entry: Injection = { id: crypto.randomUUID(), at: at.toISOString(), mg: currentDose() }
+    if (site) {
+      entry.zone = site.zone
+      entry.side = site.side
+    }
+    items.value.push(entry)
   }
 
-  function update(id: string, at: Date, mg: DoseMg | null) {
+  function update(id: string, at: Date, mg: DoseMg | null, site: { zone: ShotZone; side: ShotSide } | null) {
     const entry = items.value.find((item) => item.id === id)
     if (!entry) return
     entry.at = at.toISOString()
     if (mg == null) delete entry.mg
     else entry.mg = mg
+    if (site) {
+      entry.zone = site.zone
+      entry.side = site.side
+    } else {
+      delete entry.zone
+      delete entry.side
+    }
   }
 
   function remove(id: string) {

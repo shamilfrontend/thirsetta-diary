@@ -1,5 +1,17 @@
-# Vue 3 + TypeScript + Vite
+# Дневник Тирзетты
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Локальный дневник уколов тирзепатида: дата, доза и место, вес, обмеры. Приложение записывает факты и не подбирает дозу.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+Данные остаются на устройстве: в браузере или в приложении Android. Копию можно скачать и загрузить в настройках. Учётной записи нет.
+
+## Запуск
+
+```bash
+npm install
+npm run dev
+npm test
+npm run build
+npm run apk
+```
+
+`npm run dev` открывает дневник в браузере. `npm run apk` собирает отладочный Android-пакет. Напоминание об уколе работает в приложении Android.

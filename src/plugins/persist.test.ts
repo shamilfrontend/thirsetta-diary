@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SCHEMA_VERSION, decodePersisted, encodePersisted } from './persist'
+import { SCHEMA_VERSION, decodePersisted, encodePersisted, preparePersistedState } from './persist'
 
 describe('decodePersisted', () => {
   it('читает старую запись без версии как состояние', () => {
@@ -21,5 +21,15 @@ describe('decodePersisted', () => {
     expect(decodePersisted('не json')).toEqual({ ok: false, drop: true })
     expect(decodePersisted('[]')).toEqual({ ok: false, drop: true })
     expect(decodePersisted(JSON.stringify({ version: 1 }))).toEqual({ ok: false, drop: true })
+  })
+})
+
+describe('preparePersistedState', () => {
+  it('убирает старый переключатель единиц из профиля', () => {
+    expect(preparePersistedState('profile', { heightCm: 170, unit: 'imperial' })).toEqual({ heightCm: 170 })
+  })
+
+  it('не трогает остальные сторы', () => {
+    expect(preparePersistedState('weights', { unit: 'imperial' })).toEqual({ unit: 'imperial' })
   })
 })

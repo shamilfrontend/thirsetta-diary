@@ -321,16 +321,14 @@ ul {
 }
 
 .segments,
-.periods,
-.unit-toggle {
+.periods {
   display: grid;
   padding: 4px;
   border-radius: 16px;
   background: #121e30;
 }
 
-.segments,
-.unit-toggle {
+.segments {
   grid-template-columns: 1fr 1fr;
 }
 
@@ -352,8 +350,7 @@ ul {
 }
 
 .segments button,
-.periods button,
-.unit-toggle button {
+.periods button {
   min-height: 40px;
   border: 0;
   border-radius: 12px;
@@ -366,19 +363,6 @@ ul {
 .periods button.active {
   background: #2c415c;
   color: white;
-}
-
-.unit-toggle {
-  width: min(220px, 100%);
-  margin: 8px auto 0;
-  border-radius: 999px;
-  background: #101b2b;
-  border: 1px solid var(--line);
-}
-
-.unit-toggle button.active {
-  background: white;
-  color: #152033;
 }
 
 .field {
@@ -406,12 +390,6 @@ ul {
 .field input:focus {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
   border-color: transparent;
-}
-
-.pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
 }
 
 .error {

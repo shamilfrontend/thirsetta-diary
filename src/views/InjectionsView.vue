@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { Injection } from '../types'
+import type { Injection, ShotSide, ShotZone } from '../types'
 import { useNow } from '../composables/useNow'
 import { useInjectionsStore } from '../stores/injections'
 import { useProfileStore } from '../stores/profile'
-import { formatDayMonth, formatTime, isAfterToday, isDateInput, isMoreThanDaysAway, parseDateOnly, timeApart, toDateInput, WEEKDAY_SCHEDULE } from '../utils/dates'
-import { formatDuration, parseClock } from '../utils/dose'
+import { formatDayMonth, formatTime, isAfterToday, isDateInput, parseDateOnly, toDateInput } from '../utils/dates'
+import { parseClock } from '../utils/dose'
 import { DOSE_LEVELS, doseColor, earlierDoseIssue, formatDose, isDoseMg, type DoseMg } from '../utils/doses'
 import { plural } from '../utils/plural'
 import { parseInteger } from '../utils/number'
+import { formatSite } from '../utils/sites'
 import BottomSheet from '../components/BottomSheet.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import PastDoseFields from '../components/PastDoseFields.vue'
+import ShotPrompt from '../components/ShotPrompt.vue'
+import SiteFields from '../components/SiteFields.vue'
 
 const injections = useInjectionsStore()
 const profile = useProfileStore()
@@ -25,22 +28,16 @@ const seedEarlier = ref(false)
 const seedEarlyDose = ref<DoseMg | null>(null)
 const seedEarlyCount = ref('')
 const seedError = ref('')
-const earlyOpen = ref(false)
+const marks = ref<InstanceType<typeof ShotPrompt> | null>(null)
 const pendingDelete = ref<Injection | null>(null)
 const editing = ref<Injection | null>(null)
 const editDate = ref('')
 const editTime = ref('')
 const editDose = ref<DoseMg | null>(null)
+const editZone = ref<ShotZone | null>(null)
+const editSide = ref<ShotSide | null>(null)
 const editError = ref('')
 
-const apart = computed(() => (injections.nextAt ? timeApart(injections.nextAt, now.value) : null))
-const earlyText = computed(() => {
-  if (!injections.nextAt || !apart.value) return ''
-  const day = profile.doseWeekday == null ? '' : (WEEKDAY_SCHEDULE[profile.doseWeekday] ?? '')
-  const when = [day, profile.doseTime ? `в ${profile.doseTime}` : ''].filter(Boolean).join(' ')
-  const plan = when ? `Укол запланирован ${when}.` : 'Следующий укол обычно через 7 дней.'
-  return `${plan} До него ещё ${formatDuration(apart.value)}. Отметить укол сейчас?`
-})
 const deleteText = computed(() => {
   if (!pendingDelete.value) return ''
   const date = new Date(pendingDelete.value.at)
@@ -94,16 +91,7 @@ function saveSeed() {
 }
 
 function markNow() {
-  if (injections.nextAt && isMoreThanDaysAway(injections.nextAt, now.value, 2)) {
-    earlyOpen.value = true
-    return
-  }
-  injections.add(new Date())
-}
-
-function confirmEarly() {
-  injections.add(new Date())
-  earlyOpen.value = false
+  marks.value?.markNow()
 }
 
 function confirmDelete() {
@@ -118,6 +106,8 @@ function openEdit(item: Injection) {
   editDate.value = toDateInput(date)
   editTime.value = formatTime(date)
   editDose.value = item.mg != null && isDoseMg(item.mg) ? item.mg : null
+  editZone.value = item.zone ?? null
+  editSide.value = item.side ?? null
   editError.value = ''
 }
 
@@ -138,7 +128,12 @@ function saveEdit() {
     editError.value = 'Дата и время не могут быть в будущем.'
     return
   }
-  injections.update(editing.value.id, at, editDose.value)
+  const site = editZone.value && editSide.value ? { zone: editZone.value, side: editSide.value } : null
+  if ((editZone.value == null) !== (editSide.value == null)) {
+    editError.value = 'Укажите и место, и сторону.'
+    return
+  }
+  injections.update(editing.value.id, at, editDose.value, site)
   editing.value = null
 }
 </script>
@@ -151,6 +146,7 @@ function saveEdit() {
     </header>
 
     <button class="btn" type="button" @click="markNow">Добавить укол</button>
+    <ShotPrompt ref="marks" />
     <button v-if="injections.count === 0" class="btn btn--ghost" type="button" @click="openSeed">Уже были уколы</button>
 
     <section v-if="injections.count === 0" class="card">
@@ -168,6 +164,9 @@ function saveEdit() {
               {{ formatTime(new Date(item.at)) }}
               <template v-if="item.mg != null">
                 · <span class="dose-ink" :style="{ color: doseColor(item.mg) }">{{ formatDose(item.mg) }}</span>
+              </template>
+              <template v-if="item.zone && item.side">
+                · {{ formatSite(item.zone, item.side) }}
               </template>
             </p>
           </div>
@@ -204,15 +203,6 @@ function saveEdit() {
       </form>
     </BottomSheet>
 
-    <ConfirmDialog
-      :open="earlyOpen"
-      title="Отметить раньше?"
-      :text="earlyText"
-      confirm-label="Отметить"
-      @close="earlyOpen = false"
-      @confirm="confirmEarly"
-    />
-
     <BottomSheet :open="editing != null" title="Дата укола" @close="editing = null">
       <form class="stack" @submit.prevent="saveEdit">
         <p class="muted">Самая поздняя отметка считается последним уколом.</p>
@@ -224,6 +214,7 @@ function saveEdit() {
           <span>Время</span>
           <input v-model="editTime" type="time" step="60" required />
         </label>
+        <SiteFields v-model:zone="editZone" v-model:side="editSide" />
         <div class="field">
           <span id="edit-dose-label">Доза</span>
           <div class="dose-list" role="radiogroup" aria-labelledby="edit-dose-label">

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import ShotPrompt from '../components/ShotPrompt.vue'
 import { useNow } from '../composables/useNow'
 import { useInjectionsStore } from '../stores/injections'
 import { useMeasurementsStore } from '../stores/measurements'
@@ -8,12 +9,11 @@ import { useProfileStore } from '../stores/profile'
 import { useWeightsStore } from '../stores/weights'
 import { bmiLabel, bmiValue } from '../utils/bmi'
 import { bodyFat, type BodyFatInput } from '../utils/body-fat'
-import { formatDayMonth, formatTime, isMoreThanDaysAway, timeApart, WEEKDAY_SCHEDULE } from '../utils/dates'
+import { formatDayMonth, formatTime, timeApart, WEEKDAY_SCHEDULE } from '../utils/dates'
 import { cycleRatio, formatDuration, heroNumbers } from '../utils/dose'
 import { doseColor, formatDose } from '../utils/doses'
 import { MEASURES } from '../utils/measure'
 import { lostFromBaseline, remainingToGoal } from '../utils/weight'
-import ConfirmDialog from '../components/ConfirmDialog.vue'
 
 const markUrl = `${import.meta.env.BASE_URL}favicon.svg`
 const injections = useInjectionsStore()
@@ -21,7 +21,7 @@ const profile = useProfileStore()
 const weights = useWeightsStore()
 const measurements = useMeasurementsStore()
 const now = useNow()
-const earlyOpen = ref(false)
+const marks = ref<InstanceType<typeof ShotPrompt> | null>(null)
 
 const apart = computed(() => (injections.nextAt ? timeApart(injections.nextAt, now.value) : null))
 const hero = computed(() => (apart.value ? heroNumbers(apart.value) : null))
@@ -40,14 +40,6 @@ const ringOffset = computed(() => {
 })
 const dueSoon = computed(() => Boolean(apart.value && !apart.value.overdue && apart.value.days === 0 && apart.value.hours < 12))
 const ringColor = computed(() => (apart.value?.overdue || dueSoon.value ? 'var(--accent)' : 'var(--green)'))
-
-const earlyText = computed(() => {
-  if (!injections.nextAt || !apart.value) return ''
-  const day = profile.doseWeekday == null ? '' : (WEEKDAY_SCHEDULE[profile.doseWeekday] ?? '')
-  const when = [day, profile.doseTime ? `в ${profile.doseTime}` : ''].filter(Boolean).join(' ')
-  const plan = when ? `Укол запланирован ${when}.` : 'Следующий укол обычно через 7 дней.'
-  return `${plan} До него ещё ${formatDuration(apart.value)}. Отметить укол сейчас?`
-})
 
 const baseline = computed(() => profile.startKg ?? weights.sortedAsc[0]?.kg ?? null)
 const lost = computed(() => {
@@ -88,16 +80,7 @@ function amount(value: number | null | undefined, unit: string): string {
 }
 
 function markNow() {
-  if (injections.nextAt && isMoreThanDaysAway(injections.nextAt, now.value, 2)) {
-    earlyOpen.value = true
-    return
-  }
-  injections.add(new Date())
-}
-
-function confirmEarly() {
-  injections.add(new Date())
-  earlyOpen.value = false
+  marks.value?.markNow()
 }
 </script>
 
@@ -148,6 +131,7 @@ function confirmEarly() {
     </section>
 
     <button class="btn" type="button" @click="markNow">Укол сделан</button>
+    <ShotPrompt ref="marks" />
 
     <div class="stats stats--home">
       <RouterLink class="card stat" to="/injections">
@@ -178,13 +162,5 @@ function confirmEarly() {
       </section>
     </div>
 
-    <ConfirmDialog
-      :open="earlyOpen"
-      title="Отметить раньше?"
-      :text="earlyText"
-      confirm-label="Отметить"
-      @close="earlyOpen = false"
-      @confirm="confirmEarly"
-    />
   </div>
 </template>

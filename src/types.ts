@@ -1,7 +1,13 @@
+export type ShotZone = 'abdomen' | 'thigh' | 'arm'
+
+export type ShotSide = 'left' | 'right'
+
 export type Injection = {
   id: string
   at: string
   mg?: number
+  zone?: ShotZone
+  side?: ShotSide
 }
 
 export type WeightEntry = {
@@ -33,8 +39,6 @@ export type Measurement = {
   cm: number
   createdAt: string
 }
-
-export type UnitSystem = 'metric' | 'imperial'
 
 export type Sex = 'female' | 'male'
 

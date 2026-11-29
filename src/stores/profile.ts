@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import type { Sex, UnitSystem } from '../types'
+import type { Sex } from '../types'
 import { isDateInput, parseDateOnly } from '../utils/dates'
 import { isDoseMg, type DoseMg } from '../utils/doses'
 import { round1 } from '../utils/number'
@@ -9,7 +9,6 @@ export const useProfileStore = defineStore('profile', () => {
   const heightCm = ref<number | null>(null)
   const goalKg = ref<number | null>(null)
   const startKg = ref<number | null>(null)
-  const unit = ref<UnitSystem>('metric')
   const doseWeekday = ref<number | null>(null)
   const doseTime = ref<string | null>(null)
   const courseStart = ref<string | null>(null)
@@ -28,10 +27,6 @@ export const useProfileStore = defineStore('profile', () => {
 
   function setStart(kg: number) {
     startKg.value = round1(kg)
-  }
-
-  function setUnit(next: UnitSystem) {
-    unit.value = next
   }
 
   function setDoseWeekday(day: number) {
@@ -84,7 +79,6 @@ export const useProfileStore = defineStore('profile', () => {
     heightCm,
     goalKg,
     startKg,
-    unit,
     doseWeekday,
     doseTime,
     courseStart,
@@ -95,7 +89,6 @@ export const useProfileStore = defineStore('profile', () => {
     setHeight,
     setGoal,
     setStart,
-    setUnit,
     setDoseWeekday,
     setDoseTime,
     setCourseStart,

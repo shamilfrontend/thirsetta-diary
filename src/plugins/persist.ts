@@ -31,6 +31,13 @@ export function encodePersisted(state: object): string {
   return JSON.stringify({ version: SCHEMA_VERSION, state })
 }
 
+export function preparePersistedState(storeId: string, state: Record<string, unknown>): Record<string, unknown> {
+  if (storeId !== 'profile' || !('unit' in state)) return state
+  const next = { ...state }
+  delete next.unit
+  return next
+}
+
 export function persistPlugin({ store }: PiniaPluginContext) {
   const storageKey = `tirzetta:${store.$id}`
   let raw: string | null = null
@@ -41,7 +48,17 @@ export function persistPlugin({ store }: PiniaPluginContext) {
   }
   if (raw) {
     const decoded = decodePersisted(raw)
-    if (decoded.ok) (store.$patch as (state: Record<string, unknown>) => void)(decoded.state)
+    if (decoded.ok) {
+      const state = preparePersistedState(store.$id, decoded.state)
+      ;(store.$patch as (state: Record<string, unknown>) => void)(state)
+      if (state !== decoded.state) {
+        try {
+          localStorage.setItem(storageKey, encodePersisted(state))
+        } catch {
+          // Хранилище может быть недоступно.
+        }
+      }
+    }
     else if (decoded.drop) {
       try {
         localStorage.removeItem(storageKey)
